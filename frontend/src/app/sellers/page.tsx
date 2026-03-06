@@ -18,9 +18,11 @@ export default function SellersPage() {
                     setSellers(data.data.map((s: any, i: number) => ({
                         id: s._id,
                         shopName: s.shopName,
-                        location: s.location?.city || 'Unlisted',
+                        location: s.location?.city || 'Verified Seller',
                         vehiclesCount: 'Multiple',
-                        theme: i % 2 === 0 ? '#10b981' : '#f97316'
+                        theme: s.storefrontTheme?.primaryColor || (i % 2 === 0 ? '#10b981' : '#f97316'),
+                        logo: s.logo && !s.logo.includes('no-photo') ? s.logo : null,
+                        heroImage: s.storefrontTheme?.heroImage && !s.storefrontTheme.heroImage.includes('default-hero') ? s.storefrontTheme.heroImage : null
                     })));
                 }
             } catch (e) {
@@ -48,22 +50,33 @@ export default function SellersPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {sellers.map((seller) => (
+                {sellers.filter(seller =>
+                    seller.shopName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    seller.location.toLowerCase().includes(searchTerm.toLowerCase())
+                ).map((seller) => (
                     <Link href={`/sellers/${seller.id}`} key={seller.id} className="group overflow-hidden rounded-3xl border bg-card hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex flex-col">
                         {/* Storefront banner mockup using custom brand color */}
                         <div className="h-32 w-full relative" style={{ backgroundColor: seller.theme }}>
+                            {seller.heroImage && <img src={seller.heroImage} alt="Hero" className="absolute inset-0 w-full h-full object-cover" />}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                            <Store className="absolute right-4 bottom-4 text-white/50" size={48} />
                         </div>
 
                         <div className="p-6 relative">
-                            <div className="w-16 h-16 rounded-2xl bg-background border flex items-center justify-center absolute -top-8 shadow-md group-hover:scale-110 transition-transform">
-                                <Store className="text-primary" size={24} />
+                            <div className="w-16 h-16 rounded-2xl bg-background border flex items-center justify-center absolute -top-8 shadow-md group-hover:scale-110 transition-transform overflow-hidden">
+                                {seller.logo ? (
+                                    <img src={seller.logo} alt="Logo" className="w-full h-full object-cover p-1" />
+                                ) : (
+                                    <Store className="text-primary" size={24} />
+                                )}
                             </div>
 
                             <div className="mt-8">
-                                <h2 className="text-2xl font-black mb-2">{seller.shopName}</h2>
-                                <div className="flex items-center gap-4 text-sm font-medium text-muted-foreground">
+                                <h2 className="text-2xl font-black mb-1">{seller.shopName}</h2>
+                                <div className="flex gap-1 mb-3">
+                                    {[1, 2, 3, 4].map(s => <div key={s} className="w-4 h-4 rounded-sm bg-yellow-400 mask mask-star-2" style={{ clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' }} />)}
+                                    <div className="w-4 h-4 rounded-sm bg-yellow-400/30 mask mask-star-2" style={{ clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' }} />
+                                </div>
+                                <div className="flex items-center gap-4 text-sm font-medium text-muted-foreground mt-2">
                                     <span className="flex items-center gap-1"><MapPin size={14} /> {seller.location}</span>
                                     <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full">{seller.vehiclesCount} Vehicles</span>
                                 </div>

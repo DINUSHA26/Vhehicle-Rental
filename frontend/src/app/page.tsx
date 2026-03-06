@@ -1,4 +1,7 @@
+"use client";
+
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import { Car, Bike, Truck, Box, TriangleAlert } from 'lucide-react';
 
 const CATEGORIES = [
@@ -11,6 +14,41 @@ const CATEGORIES = [
 ];
 
 export default function Home() {
+  const images = [
+    '/hero/1.png',
+    '/hero/2.png',
+    '/hero/3.png'
+  ];
+
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [vehicleCounts, setVehicleCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/vehicles');
+        const data = await res.json();
+        if (data.success) {
+          const counts: Record<string, number> = {};
+          data.data.forEach((v: any) => {
+            counts[v.category] = (counts[v.category] || 0) + 1;
+          });
+          setVehicleCounts(counts);
+        }
+      } catch (e) {
+        console.error("Failed to fetch vehicles", e);
+      }
+    };
+    fetchVehicles();
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
   return (
     <div className="flex-1 w-full bg-background flex flex-col items-center">
 
@@ -40,13 +78,29 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Hero Visual Output Placeholder */}
+        {/* Hero Visual Output Carousel */}
         <div className="relative z-10 mt-20 w-full max-w-5xl mx-auto h-[400px] md:h-[500px] bg-card/60 backdrop-blur-xl border border-secondary rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center animate-in fade-in slide-in-from-bottom-24 duration-1200 delay-300 fill-mode-both">
-          {/* Note: Generate AI Image or Insert Vehicle Illustration later */}
+
+          {images.map((imgSrc, idx) => (
+            <img
+              key={imgSrc}
+              src={imgSrc}
+              alt={`Hero Image ${idx + 1}`}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${idx === currentImageIndex ? 'opacity-100' : 'opacity-0'}`}
+            />
+          ))}
+
           <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-transparent pointer-events-none" />
-          <h3 className="text-2xl font-bold opacity-30 tracking-widest flex items-center gap-4">
-            <Car size={32} /> LANKA_RENT_3D_ANIMATION_LAYER
-          </h3>
+
+          {/* Progress Indicators */}
+          <div className="absolute bottom-6 flex gap-2 z-20">
+            {images.map((_, i) => (
+              <div
+                key={i}
+                className={`h-2 rounded-full transition-all duration-300 ${i === currentImageIndex ? 'w-8 bg-primary' : 'w-2 bg-white/50'}`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -67,7 +121,7 @@ export default function Home() {
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">{cat.name}</h3>
-                  <p className="text-xs text-muted-foreground mt-1">{cat.count} Available</p>
+                  <p className="text-xs text-muted-foreground mt-1">{vehicleCounts[cat.name] || 0} Available</p>
                 </div>
               </Link>
             )

@@ -40,9 +40,7 @@ export default function Navbar() {
                     <Link href="/favorites" className="text-sm hover:text-primary transition flex items-center gap-2">
                         <Heart size={16} /> Favorites
                     </Link>
-                    <Link href={user ? "/dashboard" : "/login"} className="text-sm hover:text-primary transition flex items-center gap-2">
-                        <LayoutDashboard size={16} /> Dashboard
-                    </Link>
+
                     {isSeller && (
                         <Link href="/seller/dashboard" className="text-sm font-bold text-primary hover:text-primary/80 transition flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">
                             <ShieldCheck size={16} /> Admin Panel
@@ -54,8 +52,11 @@ export default function Navbar() {
                         </Link>
                     )}
                     {user ? (
-                        <Link href="/dashboard" className="p-2 border rounded-full hover:bg-muted transition text-primary shadow-sm bg-primary/5">
-                            <User size={18} />
+                        <Link href="/dashboard" className="flex items-center gap-2 p-1.5 pr-4 border rounded-full hover:bg-muted transition text-primary shadow-sm bg-primary/5">
+                            <div className="p-1.5 rounded-full bg-background border flex items-center justify-center">
+                                <User size={14} />
+                            </div>
+                            <span className="text-sm font-bold truncate max-w-[120px]">{user.name || 'User'}</span>
                         </Link>
                     ) : (
                         <Link href="/login" className="px-4 py-2 border rounded-lg hover:bg-muted transition text-sm font-bold text-primary">
