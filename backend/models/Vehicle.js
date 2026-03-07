@@ -62,6 +62,10 @@ const vehicleSchema = new mongoose.Schema(
             type: Number,
             required: [true, 'Please add extra price per km']
         },
+        bookingCharge: {
+            type: Number,
+            required: [true, 'Please add booking charge']
+        },
         bookingDeposit: {
             type: Number,
             required: [true, 'Please add booking deposit']
@@ -82,6 +86,14 @@ const vehicleSchema = new mongoose.Schema(
             // Array of Cloudinary URLs
             type: [String],
             default: ['default-vehicle.jpg']
+        },
+        locationDistrict: {
+            type: String,
+            required: [true, 'Please select district']
+        },
+        locationTown: {
+            type: String,
+            required: [true, 'Please provide town name']
         },
         is_listed: {
             type: Boolean,

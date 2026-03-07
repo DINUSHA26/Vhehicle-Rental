@@ -55,9 +55,9 @@ function BookingForm({ vehicleId }: { vehicleId: string }) {
     // Recalculate price once vehicle data and days sync
     useEffect(() => {
         if (vehicle && days > 0) {
-            // Formula requested in business structure logic:
-            const dailyCharge = vehicle.pricePerDay * days;
-            setTotalPayable(dailyCharge);
+            // Use specific booking charge per vehicle if provided, otherwise fallback to daily estimate
+            const charge = vehicle.bookingCharge ? Number(vehicle.bookingCharge) : (vehicle.pricePerDay * days);
+            setTotalPayable(charge);
         }
     }, [vehicle, days]);
 
@@ -218,7 +218,7 @@ function BookingForm({ vehicleId }: { vehicleId: string }) {
 
                     <div className="space-y-4 mb-8">
                         <div className="flex justify-between items-center text-sm font-bold">
-                            <span className="text-muted-foreground">Standard Rate (x{days})</span>
+                            <span className="text-muted-foreground">Booking Advance Payment</span>
                             <span>Rs. {totalPayable.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm font-bold pb-4 border-b">

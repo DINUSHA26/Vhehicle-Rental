@@ -39,7 +39,10 @@ export default function EditVehicle() {
         insuranceExpiryDate: '',
         licenseExpiryDate: '',
         nextServiceMileage: '',
-        status: 'Available'
+        status: 'Available',
+        locationDistrict: 'Colombo',
+        locationTown: '',
+        bookingCharge: ''
     });
 
     const [images, setImages] = useState<File[]>([]);
@@ -71,7 +74,10 @@ export default function EditVehicle() {
                         insuranceExpiryDate: v.insuranceExpiryDate ? new Date(v.insuranceExpiryDate).toISOString().split('T')[0] : '',
                         licenseExpiryDate: v.licenseExpiryDate ? new Date(v.licenseExpiryDate).toISOString().split('T')[0] : '',
                         nextServiceMileage: v.nextServiceMileage || '',
-                        status: v.status || 'Available'
+                        status: v.status || 'Available',
+                        locationDistrict: v.locationDistrict || 'Colombo',
+                        locationTown: v.locationTown || '',
+                        bookingCharge: v.bookingCharge || ''
                     });
                     if (v.images) {
                         setExistingImages(v.images);
@@ -317,6 +323,31 @@ export default function EditVehicle() {
                                 <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                                 <input type="number" required placeholder="10000" value={formData.bookingDeposit} onChange={(e) => setFormData({ ...formData, bookingDeposit: e.target.value })} className="w-full pl-12 pr-4 py-3 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition font-black text-primary" />
                             </div>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">Booking Charge (Rs.)</label>
+                            <div className="relative">
+                                <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                                <input type="number" required placeholder="5000" value={formData.bookingCharge} onChange={(e) => setFormData({ ...formData, bookingCharge: e.target.value })} className="w-full pl-12 pr-4 py-3 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition font-black text-primary" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Location Block */}
+                <div className="bg-card border-2 rounded-3xl p-8 shadow-sm">
+                    <h2 className="text-xl font-black italic uppercase flex items-center gap-2 mb-6"><Settings className="text-primary" /> Physical Location</h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">District</label>
+                            <select value={formData.locationDistrict} onChange={(e) => setFormData({ ...formData, locationDistrict: e.target.value })} className="w-full px-4 py-3 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition appearance-none font-bold">
+                                {['Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya', 'Galle', 'Matara', 'Hambantota', 'Jaffna', 'Kilinochchi', 'Mannar', 'Vavuniya', 'Mullaitivu', 'Batticaloa', 'Ampara', 'Trincomalee', 'Kurunegala', 'Puttalam', 'Anuradhapura', 'Polonnaruwa', 'Badulla', 'Moneragala', 'Ratnapura', 'Kegalle'].map(c => <option key={c}>{c}</option>)}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1">Town Name</label>
+                            <input type="text" required placeholder="e.g. Nugegoda" value={formData.locationTown} onChange={(e) => setFormData({ ...formData, locationTown: e.target.value })} className="w-full px-4 py-3 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition" />
                         </div>
                     </div>
                 </div>
