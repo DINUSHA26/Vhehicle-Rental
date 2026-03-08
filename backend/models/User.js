@@ -34,6 +34,14 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Please provide a phone number'],
         },
+        nic: {
+            type: String,
+            trim: true
+        },
+        address: {
+            type: String,
+            trim: true
+        },
         profileImage: {
             type: String,
             default: 'default.jpg',

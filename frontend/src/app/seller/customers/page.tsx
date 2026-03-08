@@ -10,12 +10,35 @@ import {
     ShieldAlert,
     Edit3
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 export default function CustomerInsights() {
     const [filter, setFilter] = useState('All');
+    const [searchTerm, setSearchTerm] = useState('');
 
     const [customers, setCustomers] = useState<any[]>([]);
+
+    useEffect(() => {
+        const fetchCustomers = async () => {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            try {
+                const res = await fetch('http://localhost:5000/api/sellers/my-customers', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    setCustomers(data.data);
+                }
+            } catch (err) {
+                console.error("Failed to load seller customers", err);
+            }
+        };
+
+        fetchCustomers();
+    }, []);
 
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
@@ -45,13 +68,25 @@ export default function CustomerInsights() {
             <div className="bg-card border-2 rounded-3xl p-6 shadow-sm mb-6">
                 <div className="relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-                    <input type="text" placeholder="Search by name, phone, or NIC..." className="w-full pl-12 pr-4 py-4 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition text-sm font-bold shadow-inner" />
+                    <input
+                        type="text"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search by name, phone, or NIC..."
+                        className="w-full pl-12 pr-4 py-4 rounded-xl border bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition text-sm font-bold shadow-inner"
+                    />
                 </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 {customers.map((c) => {
                     if (filter !== 'All' && c.status !== filter) return null;
+                    if (searchTerm) {
+                        const s = searchTerm.toLowerCase();
+                        if (!c.name?.toLowerCase().includes(s) && !c.phone?.includes(s) && !c.nic?.toLowerCase().includes(s)) {
+                            return null;
+                        }
+                    }
 
                     return (
                         <div key={c.id} className="bg-card border-2 rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all group relative flex flex-col">
@@ -102,9 +137,9 @@ export default function CustomerInsights() {
 
                             {/* Actions */}
                             <div className="flex gap-2 mt-6">
-                                <button className="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl bg-card border hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2">
+                                <Link href={`/seller/customers/${c.id}`} className="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl bg-card border hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2">
                                     Full History <ChevronRight size={14} />
-                                </button>
+                                </Link>
                                 {c.status !== 'Blacklisted' && (
                                     <button className="px-4 py-3 rounded-xl border border-destructive/20 text-destructive bg-destructive/5 hover:bg-destructive hover:text-white transition-colors" title="Flag & Blacklist">
                                         <Flag size={18} />

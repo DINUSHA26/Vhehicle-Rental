@@ -135,17 +135,22 @@ export default function BusinessIntelligenceDashboard() {
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                         <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Retrieve logs via Identity Name or System Block ID..." className="w-full pl-12 pr-4 py-3 rounded-xl border bg-background font-bold outline-none" />
                     </div>
-                    <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-4 py-3 rounded-xl border font-bold outline-none uppercase tracking-widest text-xs">
-                        <option value="">Any State</option>
-                        <option value="Completed">Completed Only</option>
+                    <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-4 py-3 rounded-xl border bg-background text-foreground font-bold outline-none uppercase tracking-widest text-xs focus:ring-2 focus:ring-primary/50">
+                        <option value="">All States</option>
+                        <option value="Completed">Completed</option>
                         <option value="In-Process">In-Process</option>
                         <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Canceled">Canceled</option>
                     </select>
-                    <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="px-4 py-3 rounded-xl border font-bold outline-none uppercase tracking-widest text-xs">
-                        <option value="">Any Fleet Category</option>
-                        <option value="Car">Sedan / Car</option>
-                        <option value="Van">Vans</option>
-                        <option value="SUV">SUV/Jeep</option>
+                    <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="px-4 py-3 rounded-xl border bg-background text-foreground font-bold outline-none uppercase tracking-widest text-xs focus:ring-2 focus:ring-primary/50">
+                        <option value="">All Categories</option>
+                        <option value="Cars">Cars</option>
+                        <option value="SUVs">SUVs</option>
+                        <option value="Vans">Vans</option>
+                        <option value="Lorries">Lorries</option>
+                        <option value="Bikes">Bikes</option>
+                        <option value="Three-wheels">Three-wheels</option>
                     </select>
                 </div>
 
